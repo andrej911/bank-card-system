@@ -42,3 +42,4 @@ app:
     encryption-key: ${CARD_ENCRYPTION_KEY}
     # Отдельный ключ HMAC для хэша номера (уникальность и поиск).
     hash-key: ${CARD_HASH_KEY}
+    expiration-cron: "${CARD_EXPIRATION_CRON:0 5 0 * * *}"

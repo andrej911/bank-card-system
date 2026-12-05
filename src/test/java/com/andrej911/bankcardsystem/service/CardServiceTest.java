@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -140,5 +141,30 @@ class CardServiceTest {
         cardService.deleteCard(5L);
 
         verify(cardRepository).delete(card);
+    }
+    
+    @Test
+    void expireOutdatedCards_marksFoundCardsAsExpired_andReturnsCount() {
+        LocalDate today = LocalDate.of(2026, 11, 30);
+        Card active = existingCard(BigDecimal.TEN);
+        Card blocked = existingCard(BigDecimal.ZERO);
+        blocked.setStatus(CardStatus.BLOCKED);
+        when(cardRepository.findByStatusNotAndExpiryDateBefore(CardStatus.EXPIRED, today))
+                .thenReturn(List.of(active, blocked));
+
+        int count = cardService.expireOutdatedCards(today);
+
+        assertThat(count).isEqualTo(2);
+        assertThat(active.getStatus()).isEqualTo(CardStatus.EXPIRED);
+        assertThat(blocked.getStatus()).isEqualTo(CardStatus.EXPIRED);
+    }
+
+    @Test
+    void expireOutdatedCards_nothingToExpire_returnsZero() {
+        LocalDate today = LocalDate.of(2026, 11, 30);
+        when(cardRepository.findByStatusNotAndExpiryDateBefore(CardStatus.EXPIRED, today))
+                .thenReturn(List.of());
+
+        assertThat(cardService.expireOutdatedCards(today)).isZero();
     }
 }

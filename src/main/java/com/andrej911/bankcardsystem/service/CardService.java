@@ -8,6 +8,7 @@ import com.andrej911.bankcardsystem.exception.BusinessRuleException;
 import com.andrej911.bankcardsystem.exception.ResourceAlreadyExistsException;
 import com.andrej911.bankcardsystem.exception.ResourceNotFoundException;
 import com.andrej911.bankcardsystem.model.Card;
+import com.andrej911.bankcardsystem.model.CardStatus;
 import com.andrej911.bankcardsystem.model.User;
 import com.andrej911.bankcardsystem.repository.CardRepository;
 import com.andrej911.bankcardsystem.repository.UserRepository;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -93,6 +95,13 @@ public class CardService {
             throw new BusinessRuleException("Card with non-zero balance cannot be deleted");
         }
         cardRepository.delete(card);
+    }
+    
+    @Transactional
+    public int expireOutdatedCards(LocalDate today) {
+        List<Card> outdated = cardRepository.findByStatusNotAndExpiryDateBefore(CardStatus.EXPIRED, today);
+        outdated.forEach(Card::expire);
+        return outdated.size();
     }
 
     private Card findCardOrThrow(Long cardId) {

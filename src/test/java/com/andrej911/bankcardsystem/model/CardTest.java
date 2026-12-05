@@ -81,4 +81,31 @@ class CardTest {
 
         assertThat(card.getStatus()).isEqualTo(CardStatus.ACTIVE);
     }
+    
+    @Test
+    void expire_activeCard_becomesExpired() {
+        Card card = card(CardStatus.ACTIVE, TODAY.minusDays(1));
+
+        card.expire();
+
+        assertThat(card.getStatus()).isEqualTo(CardStatus.EXPIRED);
+    }
+
+    @Test
+    void expire_blockedCard_becomesExpired() {
+        Card card = card(CardStatus.BLOCKED, TODAY.minusDays(1));
+
+        card.expire();
+
+        assertThat(card.getStatus()).isEqualTo(CardStatus.EXPIRED);
+    }
+
+    @Test
+    void expire_alreadyExpiredCard_staysExpired() {
+        Card card = card(CardStatus.EXPIRED, TODAY.minusDays(1));
+
+        card.expire();
+
+        assertThat(card.getStatus()).isEqualTo(CardStatus.EXPIRED);
+    }
 }

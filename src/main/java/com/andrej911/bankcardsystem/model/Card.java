@@ -161,4 +161,8 @@ public class Card {
         }
         status = CardStatus.ACTIVE;
     }
+    
+    public void expire() {
+    	status = CardStatus.EXPIRED;
+    }
 }
