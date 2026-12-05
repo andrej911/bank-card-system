@@ -130,7 +130,7 @@ class CardServiceTest {
         assertThatThrownBy(() -> cardService.deleteCard(5L))
                 .isInstanceOf(BusinessRuleException.class);
 
-        verify(cardRepository, never()).delete(any());
+        verify(cardRepository, never()).delete(any(Card.class));
     }
 
     @Test
