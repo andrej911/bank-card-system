@@ -19,6 +19,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.andrej911.bankcardsystem.crypto.CardNumberConverter;
+import com.andrej911.bankcardsystem.exception.BusinessRuleException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -139,4 +140,25 @@ public class Card {
 	public LocalDateTime getUpdatedAt() {
 		return updatedAt;
 	}
+	
+    public void block() {
+        if (status == CardStatus.BLOCKED) {
+            throw new BusinessRuleException("Card is already blocked");
+        }
+        if (status == CardStatus.EXPIRED) {
+            throw new BusinessRuleException("Expired card cannot be blocked");
+        }
+        status = CardStatus.BLOCKED;
+    }
+
+    public void activate(LocalDate today) {
+        if (status == CardStatus.ACTIVE) {
+            throw new BusinessRuleException("Card is already active");
+        }
+
+        if (status == CardStatus.EXPIRED || expiryDate.isBefore(today)) {
+            throw new BusinessRuleException("Expired card cannot be activated");
+        }
+        status = CardStatus.ACTIVE;
+    }
 }

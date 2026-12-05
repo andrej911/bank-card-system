@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
@@ -143,4 +144,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	            .status(HttpStatus.NOT_FOUND)
 	            .body(ApiError.of(HttpStatus.NOT_FOUND, "Resource not found", path(request)));
 	}
+	
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(
+            ObjectOptimisticLockingFailureException ex, WebRequest request) {
+        log.warn("Optimistic lock conflict at {}", path(request));
+        return build(HttpStatus.CONFLICT,
+                "The resource was modified by another request, please retry", request);
+    }
 }
