@@ -30,4 +30,7 @@ public interface CardRepository extends JpaRepository<Card, Long>, JpaSpecificat
 
     @EntityGraph(attributePaths = "owner")
     Optional<Card> findByIdAndOwnerUsername(Long id, String ownerUsername);
+    
+    @EntityGraph(attributePaths = "owner")
+    Page<Card> findByBlockRequestedTrue(Pageable pageable);
 }

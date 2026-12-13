@@ -17,6 +17,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -166,5 +170,38 @@ class CardServiceTest {
                 .thenReturn(List.of());
 
         assertThat(cardService.expireOutdatedCards(today)).isZero();
+    }
+    
+    @Test
+    void getBlockRequests_returnsPageOfCardsWithPendingRequests() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Card card = existingCard(BigDecimal.TEN);
+        card.requestBlock();
+        when(cardRepository.findByBlockRequestedTrue(pageable))
+                .thenReturn(new PageImpl<>(List.of(card), pageable, 1));
+
+        Page<CardResponse> result = cardService.getBlockRequests(pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).blockRequested()).isTrue();
+    }
+
+    @Test
+    void declineBlockRequest_clearsFlag() {
+        Card card = existingCard(BigDecimal.TEN);
+        card.requestBlock();
+        when(cardRepository.findById(5L)).thenReturn(Optional.of(card));
+
+        CardResponse response = cardService.declineBlockRequest(5L);
+
+        assertThat(response.blockRequested()).isFalse();
+    }
+
+    @Test
+    void declineBlockRequest_unknownCard_throwsNotFound() {
+        when(cardRepository.findById(5L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.declineBlockRequest(5L))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 }

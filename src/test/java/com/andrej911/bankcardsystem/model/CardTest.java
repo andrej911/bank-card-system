@@ -108,4 +108,75 @@ class CardTest {
 
         assertThat(card.getStatus()).isEqualTo(CardStatus.EXPIRED);
     }
+    
+    @Test
+    void requestBlock_activeCard_setsFlagButKeepsStatus() {
+        Card card = card(CardStatus.ACTIVE, TODAY.plusYears(1));
+
+        card.requestBlock();
+
+        assertThat(card.isBlockRequested()).isTrue();
+        assertThat(card.getStatus()).isEqualTo(CardStatus.ACTIVE);
+    }
+
+    @Test
+    void requestBlock_twice_throws() {
+        Card card = card(CardStatus.ACTIVE, TODAY.plusYears(1));
+        card.requestBlock();
+
+        assertThatThrownBy(card::requestBlock).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void requestBlock_blockedCard_throws() {
+        Card card = card(CardStatus.BLOCKED, TODAY.plusYears(1));
+
+        assertThatThrownBy(card::requestBlock).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void requestBlock_expiredCard_throws() {
+        Card card = card(CardStatus.EXPIRED, TODAY.minusDays(1));
+
+        assertThatThrownBy(card::requestBlock).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void declineBlockRequest_clearsFlag() {
+        Card card = card(CardStatus.ACTIVE, TODAY.plusYears(1));
+        card.requestBlock();
+
+        card.declineBlockRequest();
+
+        assertThat(card.isBlockRequested()).isFalse();
+        assertThat(card.getStatus()).isEqualTo(CardStatus.ACTIVE);
+    }
+
+    @Test
+    void declineBlockRequest_withoutRequest_throws() {
+        Card card = card(CardStatus.ACTIVE, TODAY.plusYears(1));
+
+        assertThatThrownBy(card::declineBlockRequest).isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void block_clearsPendingRequest() {
+        Card card = card(CardStatus.ACTIVE, TODAY.plusYears(1));
+        card.requestBlock();
+
+        card.block();
+
+        assertThat(card.getStatus()).isEqualTo(CardStatus.BLOCKED);
+        assertThat(card.isBlockRequested()).isFalse();
+    }
+
+    @Test
+    void expire_clearsPendingRequest() {
+        Card card = card(CardStatus.ACTIVE, TODAY.minusDays(1));
+        card.requestBlock();
+
+        card.expire();
+
+        assertThat(card.isBlockRequested()).isFalse();
+    }
 }

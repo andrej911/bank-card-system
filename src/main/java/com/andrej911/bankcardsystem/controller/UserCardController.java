@@ -10,9 +10,11 @@ import jakarta.validation.constraints.Pattern;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,5 +53,11 @@ public class UserCardController {
     @GetMapping("/{id}/balance")
     public BalanceResponse getMyBalance(Principal principal, @PathVariable Long id) {
         return userCardService.getMyBalance(principal.getName(), id);
+    }
+    
+    @PostMapping("/{id}/block-request")
+    public ResponseEntity<CardResponse> requestBlock(Principal principal, @PathVariable Long id) {
+        CardResponse response = userCardService.requestBlock(principal.getName(), id);
+        return ResponseEntity.accepted().body(response);
     }
 }

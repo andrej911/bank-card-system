@@ -58,6 +58,9 @@ public class Card {
 	@Column(nullable = false, precision = 19, scale = 2)
 	private BigDecimal balance = BigDecimal.ZERO;
 
+	@Column(name = "block_requested", nullable = false)
+	private boolean blockRequested = false;
+
 	@Version
 	private Long version;
 
@@ -129,6 +132,10 @@ public class Card {
 		this.balance = balance;
 	}
 
+	public boolean isBlockRequested() {
+		return blockRequested;
+	}
+
 	public Long getVersion() {
 		return version;
 	}
@@ -140,29 +147,51 @@ public class Card {
 	public LocalDateTime getUpdatedAt() {
 		return updatedAt;
 	}
+
+	public void block() {
+		if (status == CardStatus.BLOCKED) {
+			throw new BusinessRuleException("Card is already blocked");
+		}
+		if (status == CardStatus.EXPIRED) {
+			throw new BusinessRuleException("Expired card cannot be blocked");
+		}
+		status = CardStatus.BLOCKED;
+		blockRequested = false;
+	}
+
+	public void activate(LocalDate today) {
+		if (status == CardStatus.ACTIVE) {
+			throw new BusinessRuleException("Card is already active");
+		}
+
+		if (status == CardStatus.EXPIRED || expiryDate.isBefore(today)) {
+			throw new BusinessRuleException("Expired card cannot be activated");
+		}
+		status = CardStatus.ACTIVE;
+	}
+
+	public void expire() {
+		status = CardStatus.EXPIRED;
+		blockRequested = false;
+	}
 	
-    public void block() {
+    public void requestBlock() {
         if (status == CardStatus.BLOCKED) {
             throw new BusinessRuleException("Card is already blocked");
         }
         if (status == CardStatus.EXPIRED) {
             throw new BusinessRuleException("Expired card cannot be blocked");
         }
-        status = CardStatus.BLOCKED;
+        if (blockRequested) {
+            throw new BusinessRuleException("Block request already submitted");
+        }
+        blockRequested = true;
     }
 
-    public void activate(LocalDate today) {
-        if (status == CardStatus.ACTIVE) {
-            throw new BusinessRuleException("Card is already active");
+    public void declineBlockRequest() {
+        if (!blockRequested) {
+            throw new BusinessRuleException("No block request to decline");
         }
-
-        if (status == CardStatus.EXPIRED || expiryDate.isBefore(today)) {
-            throw new BusinessRuleException("Expired card cannot be activated");
-        }
-        status = CardStatus.ACTIVE;
-    }
-    
-    public void expire() {
-    	status = CardStatus.EXPIRED;
+        blockRequested = false;
     }
 }

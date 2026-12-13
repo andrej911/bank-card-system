@@ -108,4 +108,15 @@ public class CardService {
         return cardRepository.findById(cardId)
                 .orElseThrow(() -> new ResourceNotFoundException("Card not found"));
     }
+    
+    public Page<CardResponse> getBlockRequests(Pageable pageable) {
+        return cardRepository.findByBlockRequestedTrue(pageable).map(CardResponse::from);
+    }
+
+    @Transactional
+    public CardResponse declineBlockRequest(Long cardId) {
+        Card card = findCardOrThrow(cardId);
+        card.declineBlockRequest();
+        return CardResponse.from(card);
+    }
 }

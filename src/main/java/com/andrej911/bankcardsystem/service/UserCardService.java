@@ -44,4 +44,11 @@ public class UserCardService {
         return cardRepository.findByIdAndOwnerUsername(cardId, username)
                 .orElseThrow(() -> new ResourceNotFoundException("Card not found"));
     }
+    
+    @Transactional
+    public CardResponse requestBlock(String username, Long cardId) {
+        Card card = findMyCardOrThrow(username, cardId);
+        card.requestBlock();
+        return CardResponse.from(card);
+    }
 }

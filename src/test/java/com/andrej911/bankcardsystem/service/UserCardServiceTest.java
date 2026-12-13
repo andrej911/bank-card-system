@@ -97,4 +97,23 @@ class UserCardServiceTest {
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent().get(0).maskedNumber()).isEqualTo("**** **** **** 1111");
     }
+    
+    @Test
+    void requestBlock_marksOwnCard() {
+        Card card = card();
+        when(cardRepository.findByIdAndOwnerUsername(5L, "alice")).thenReturn(Optional.of(card));
+
+        CardResponse response = userCardService.requestBlock("alice", 5L);
+
+        assertThat(response.blockRequested()).isTrue();
+        assertThat(card.isBlockRequested()).isTrue();
+    }
+
+    @Test
+    void requestBlock_ofAnotherUser_throwsNotFound() {
+        when(cardRepository.findByIdAndOwnerUsername(5L, "mallory")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userCardService.requestBlock("mallory", 5L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
 }

@@ -71,4 +71,17 @@ public class AdminCardController {
         cardService.deleteCard(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/block-requests")
+    public PagedModel<CardResponse> getBlockRequests(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        return new PagedModel<>(cardService.getBlockRequests(pageable));
+    }
+
+    @PatchMapping("/{id}/decline-block")
+    public CardResponse declineBlockRequest(@PathVariable Long id) {
+        return cardService.declineBlockRequest(id);
+    }
 }

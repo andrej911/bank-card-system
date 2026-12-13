@@ -13,7 +13,8 @@ public record CardResponse(
         Long ownerId,
         LocalDate expiryDate,
         CardStatus status,
-        BigDecimal balance) {
+        BigDecimal balance,
+        boolean blockRequested) {
 
     public static CardResponse from(Card card) {
         return new CardResponse(
@@ -22,6 +23,7 @@ public record CardResponse(
                 card.getOwner().getId(),
                 card.getExpiryDate(),
                 card.getStatus(),
-                card.getBalance());
+                card.getBalance(),
+                card.isBlockRequested());
     }
 }
