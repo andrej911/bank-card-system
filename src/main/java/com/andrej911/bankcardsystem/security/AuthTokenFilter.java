@@ -42,18 +42,23 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
 			String jwt = parseJwt(request);
 
-			if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
+            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
 
-				String username = jwtUtils.getUsernameFromJwtToken(jwt);
-				UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                String username = jwtUtils.getUsernameFromJwtToken(jwt);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-				UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-						userDetails, null, userDetails.getAuthorities());
+                if (userDetails.isEnabled()) {
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            userDetails, null, userDetails.getAuthorities());
 
-				authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-				SecurityContextHolder.getContext().setAuthentication(authentication);
-			}
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+
+                    log.warn("Token of disabled user '{}' rejected", username);
+                }
+            }
 
 		} catch (UsernameNotFoundException e) {
 			log.warn("Valid token for unknown user: {}" + e.getMessage());

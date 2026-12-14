@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.andrej911.bankcardsystem.exception.BusinessRuleException;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -34,6 +36,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.ROLE_USER;
+    
+    @Column(nullable = false)
+    private boolean enabled = true;
 
     @CreatedDate  
     @Column(name = "created_at", updatable = false)
@@ -89,6 +94,28 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public void disable() {
+        if (!enabled) {
+            throw new BusinessRuleException("User is already disabled");
+        }
+        enabled = false;
+    }
+
+    public void enable() {
+        if (enabled) {
+            throw new BusinessRuleException("User is already enabled");
+        }
+        enabled = true;
     }
 }
 

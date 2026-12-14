@@ -33,4 +33,6 @@ public interface CardRepository extends JpaRepository<Card, Long>, JpaSpecificat
     
     @EntityGraph(attributePaths = "owner")
     Page<Card> findByBlockRequestedTrue(Pageable pageable);
+    
+    boolean existsByOwnerId(Long ownerId);
 }
